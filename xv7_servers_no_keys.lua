@@ -214,8 +214,8 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = guiParent
 
-local MenuW = IsMobile and 560 or 760
-local MenuH = IsMobile and 430 or 500
+local MenuW = IsMobile and 470 or 620
+local MenuH = IsMobile and 245 or 320
 
 local Frame = Instance.new("Frame")
 Frame.Name = "xv7ServersMenu"
@@ -234,12 +234,33 @@ Stroke.Color = Color3.fromRGB(255, 200, 0)
 Stroke.Thickness = 2
 Stroke.Parent = Frame
 
+local function IsBlockedGui(obj, root)
+    local cur = obj
+    while cur and cur ~= root do
+        if cur:IsA("TextButton") or cur:IsA("ImageButton") or cur:IsA("ScrollingFrame") then
+            return true
+        end
+        cur = cur.Parent
+    end
+    return false
+end
+
 local function MakeDraggable(frame, handle)
     local dragging = false
     local dragStart = nil
     local startPos = nil
     handle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            if handle == frame then
+                local hit = false
+                for _, g in ipairs(LocalPlayer:WaitForChild("PlayerGui"):GetGuiObjectsAtPosition(input.Position.X, input.Position.Y)) do
+                    if g:IsDescendantOf(frame) and IsBlockedGui(g, frame) then
+                        hit = true
+                        break
+                    end
+                end
+                if hit then return end
+            end
             dragging = true
             dragStart = input.Position
             startPos = frame.Position
@@ -251,7 +272,7 @@ local function MakeDraggable(frame, handle)
         end
     end)
     UserInputService.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType.Touch) then
             local delta = input.Position - dragStart
             frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
         end
@@ -343,6 +364,7 @@ local HeaderCorner = Instance.new("UICorner")
 HeaderCorner.CornerRadius = UDim.new(0, 10)
 HeaderCorner.Parent = HeaderRow
 MakeDraggable(Frame, HeaderRow)
+MakeDraggable(Frame, Frame)
 for i, col in pairs(Cols) do
     local x, w = ColPos(i)
     local h = Instance.new("TextLabel")
