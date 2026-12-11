@@ -214,8 +214,8 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.IgnoreGuiInset = true
 ScreenGui.Parent = guiParent
 
-local MenuW = IsMobile and 760 or 1050
-local MenuH = IsMobile and 720 or 760
+local MenuW = IsMobile and 560 or 760
+local MenuH = IsMobile and 430 or 500
 
 local Frame = Instance.new("Frame")
 Frame.Name = "xv7ServersMenu"
